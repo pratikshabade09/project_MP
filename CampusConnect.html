@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusConnect – Smart Teacher Availability System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg: #070b14;
+  --bg2: #0d1424;
+  --bg3: #111827;
+  --glass: rgba(255,255,255,0.04);
+  --glass2: rgba(255,255,255,0.08);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --teal: #0ea5e9;
+  --teal2: #38bdf8;
+  --teal-glow: rgba(14,165,233,0.25);
+  --amber: #f59e0b;
+  --amber-glow: rgba(245,158,11,0.2);
+  --purple: #8b5cf6;
+  --green: #10b981;
+  --red: #ef4444;
+  --yellow: #eab308;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --radius: 16px;
+  --radius2: 12px;
+  --radius3: 8px;
+}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6}
+#root{height:100%;min-height:100vh}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+
+/* Glass morphism */
+.glass{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border)}
+.glass2{background:var(--glass2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border2)}
+
+/* Glow effects */
+.glow-teal{box-shadow:0 0 30px var(--teal-glow)}
+.glow-amber{box-shadow:0 0 30px var(--amber-glow)}
+
+/* Typography */
+h1,h2,h3,h4,h5{font-family:'Outfit',sans-serif;font-weight:700}
+.logo{font-family:'Outfit',sans-serif;font-weight:800;font-size:1.5rem;background:linear-gradient(135deg,var(--teal),var(--teal2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* Status colors */
+.status-available{color:var(--green);background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.25)}
+.status-busy{color:var(--red);background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25)}
+.status-in_lecture{color:var(--yellow);background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.25)}
+.dot-available{background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot-busy{background:var(--red);box-shadow:0 0 8px var(--red)}
+.dot-in_lecture{background:var(--yellow);box-shadow:0 0 8px var(--yellow)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--radius3);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all 0.2s ease}
+.btn-primary{background:linear-gradient(135deg,var(--teal),#0284c7);color:#fff;box-shadow:0 4px 15px var(--teal-glow)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--teal-glow)}
+.btn-ghost{background:var(--glass);color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--glass2);color:var(--text)}
+.btn-danger{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3)}
+.btn-danger:hover{background:rgba(239,68,68,0.25)}
+.btn-success{background:rgba(16,185,129,0.15);color:var(--green);border:1px solid rgba(16,185,129,0.3)}
+.btn-success:hover{background:rgba(16,185,129,0.25)}
+.btn-sm{padding:6px 14px;font-size:13px}
+.btn-xs{padding:4px 10px;font-size:12px}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+/* Inputs */
+.input{width:100%;padding:12px 16px;background:var(--glass);border:1px solid var(--border);border-radius:var(--radius3);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s}
+.input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-glow)}
+.input::placeholder{color:var(--text3)}
+select.input option{background:#1e293b}
+
+/* Cards */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all 0.3s ease}
+.card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+.card-inner{padding:20px}
+
+/* Avatar */
+.avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:16px;flex-shrink:0}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.05em}
+.badge-cr{background:rgba(139,92,246,0.2);color:#a78bfa;border:1px solid rgba(139,92,246,0.3)}
+.badge-gr{background:rgba(236,72,153,0.2);color:#f472b6;border:1px solid rgba(236,72,153,0.3)}
+.badge-br{background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.3)}
+
+/* Layout */
+.layout{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:260px;height:100%;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.main{flex:1;height:100%;overflow-y:auto}
+
+/* Nav items */
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 20px;color:var(--text2);cursor:pointer;transition:all 0.2s;border-radius:0;font-size:14px;font-weight:500;position:relative}
+.nav-item:hover{background:var(--glass);color:var(--text)}
+.nav-item.active{background:linear-gradient(90deg,rgba(14,165,233,0.15),transparent);color:var(--teal)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--teal);border-radius:0 3px 3px 0}
+
+/* Grid */
+.grid{display:grid}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.gap8{gap:8px}
+.gap12{gap:12px}
+.gap16{gap:16px}
+.gap20{gap:20px}
+.gap24{gap:24px}
+
+/* Flex */
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.items-start{align-items:flex-start}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.flex-1{flex:1}
+.flex-wrap{flex-wrap:wrap}
+.gap{gap:12px}
+
+/* Spacing */
+.p8{padding:8px}.p12{padding:12px}.p16{padding:16px}.p20{padding:20px}.p24{padding:24px}
+.pt8{padding-top:8px}.pt12{padding-top:12px}.pt16{padding-top:16px}.pt20{padding-top:20px}.pt24{padding-top:24px}
+.pb8{padding-bottom:8px}.pb12{padding-bottom:12px}.pb16{padding-bottom:16px}.pb20{padding-bottom:20px}
+.mb4{margin-bottom:4px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}.mb24{margin-bottom:24px}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+
+/* Text */
+.text-sm{font-size:13px}.text-xs{font-size:12px}.text-lg{font-size:17px}.text-xl{font-size:20px}.text-2xl{font-size:24px}
+.text2{color:var(--text2)}.text3{color:var(--text3)}.text-teal{color:var(--teal)}.text-amber{color:var(--amber)}
+.text-green{color:var(--green)}.text-red{color:var(--red)}
+.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}
+.text-center{text-align:center}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{box-shadow:0 0 8px var(--teal-glow)}50%{box-shadow:0 0 20px var(--teal-glow)}}
+.fade-in{animation:fadeIn 0.4s ease}
+.slide-in{animation:slideIn 0.3s ease}
+.pulse{animation:pulse 2s infinite}
+.spin{animation:spin 1s linear infinite}
+
+/* Page header */
+.page-header{padding:28px 32px 0;margin-bottom:24px}
+.page-header h2{font-size:26px;font-weight:800;font-family:'Outfit',sans-serif}
+
+/* Timetable */
+.slot-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius3);padding:14px 16px;transition:all 0.2s}
+.slot-card:hover{border-color:var(--border2)}
+
+/* Auth page */
+.auth-bg{min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.auth-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+.auth-card{position:relative;z-index:1;width:100%;max-width:440px;background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:40px}
+
+/* Map placeholder */
+.map-container{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative}
+.map-grid{background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;width:100%;height:300px}
+.map-pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;transition:transform 0.2s}
+.map-pin:hover{transform:translate(-50%,-100%) scale(1.2)}
+
+/* Chat */
+.chat-container{display:flex;height:calc(100vh - 100px)}
+.chat-list{width:280px;border-right:1px solid var(--border);overflow-y:auto}
+.chat-main{flex:1;display:flex;flex-direction:column}
+.chat-messages{flex:1;overflow-y:auto;padding:20px}
+.msg{display:flex;gap:10px;margin-bottom:16px}
+.msg-sent{flex-direction:row-reverse}
+.msg-bubble{max-width:70%;padding:12px 16px;border-radius:18px;font-size:14px;line-height:1.5}
+.msg-received .msg-bubble{background:var(--bg3);border:1px solid var(--border);border-radius:4px 18px 18px 18px}
+.msg-sent .msg-bubble{background:linear-gradient(135deg,var(--teal),#0284c7);color:#fff;border-radius:18px 18px 4px 18px}
+
+/* Loading skeleton */
+.skeleton{background:linear-gradient(90deg,var(--bg3) 25%,var(--glass) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--radius3)}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--glass);border-radius:var(--radius3);padding:4px}
+.tab{padding:8px 18px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);transition:all 0.2s}
+.tab.active{background:var(--teal);color:#fff;box-shadow:0 2px 10px var(--teal-glow)}
+
+/* Toggle */
+.toggle{position:relative;width:44px;height:24px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;transition:0.3s}
+.toggle-slider:before{content:'';position:absolute;width:18px;height:18px;left:2px;top:2px;background:var(--text3);border-radius:50%;transition:0.3s}
+input:checked + .toggle-slider{background:var(--teal);border-color:var(--teal)}
+input:checked + .toggle-slider:before{transform:translateX(20px);background:#fff}
+
+/* Tooltip */
+.tooltip{position:relative}
+.tooltip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1e293b;color:var(--text);font-size:12px;padding:6px 10px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.2s;border:1px solid var(--border2)}
+.tooltip:hover::after{opacity:1}
+
+/* Notification dot */
+.notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;position:absolute;top:-2px;right:-2px;box-shadow:0 0 6px var(--red)}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* Stat card */
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:20px;transition:all 0.3s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+
+/* Select dropdown */
+.select{appearance:none;-webkit-appearance:none;padding:10px 36px 10px 14px;background:var(--glass);border:1px solid var(--border);border-radius:var(--radius3);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;outline:none}
+.select:focus{border-color:var(--teal)}
+
+/* Responsive */
+@media(max-width:768px){
+  .sidebar{width:60px}
+  .sidebar .nav-label{display:none}
+  .sidebar .logo-text{display:none}
+  .g3{grid-template-columns:1fr}
+  .g4{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useRef, createContext, useContext } = React;
+
+// ─── DATA ────────────────────────────────────────────────────────
+const TIME_SLOTS = [
+  { index:0, start:'09:00', end:'10:00', label:'9:00 – 10:00 AM' },
+  { index:1, start:'10:15', end:'11:15', label:'10:15 – 11:15 AM' },
+  { index:2, start:'11:15', end:'12:15', label:'11:15 AM – 12:15 PM' },
+  { index:3, start:'13:15', end:'14:15', label:'1:15 – 2:15 PM' },
+  { index:4, start:'14:15', end:'15:15', label:'2:15 – 3:15 PM' },
+  { index:5, start:'15:30', end:'16:30', label:'3:30 – 4:30 PM' },
+  { index:6, start:'16:30', end:'17:30', label:'4:30 – 5:30 PM' },
+];
+
+const DEPTS = ['Computer Science','IT','AIML','Electronics','Mechanical','Civil','R&A','Enfglish'];
+const DIVISIONS = ['A','B','C','D'];
+const DESIGNATIONS = ['Professor','Associate Professor','Assistant Professor','Lecturer','HOD'];
+
+const seedTeachers = [
+  { id:'t1', name:'Prof. Mayur Rathi', email:'mayur.rathi@walchandsangli.ac.in', password:'password123', role:'teacher',
+    department:'IT', designation:'Associate Professor', cabin:'IT dept',
+    cabinX:45, cabinY:35, currentStatus:'available', phone:'+91 9420337089',
+    subjects:['CN','Operating Systems','SE'],
+    avatar:'PS', avatarColor:'#0ea5e9',
+    slots:[
+      { status:'in_lecture', subject:'SE' },
+      { status:'available', subject:'' },
+      { status:'in_lecture', subject:'OS Lab' },
+      { status:'available', subject:'' },
+      { status:'busy', subject:'Research Work' },
+      { status:'available', subject:'' },
+      { status:'available', subject:'' },
+    ]
+  },
+  { id:'t2', name:'Prof. Dinesh Kulkarni', email:'dinesh.kulkarni@walchand.ac.in', password:'password123', role:'teacher',
+    department:'DBMS', designation:'Associate Professor', cabin:'Block-B, Room 105',
+    cabinX:70, cabinY:50, currentStatus:'in_lecture', phone:'+91 9422615058',
+    subjects:['DB','Database','Management System'],
+    avatar:'RM', avatarColor:'#8b5cf6',
+    slots:[
+      { status:'in_lecture', subject:'DBMS' },
+      { status:'in_lecture', subject:'data' },
+      { status:'available', subject:'' },
+      { status:'in_lecture', subject:'DB' },
+      { status:'available', subject:'' },
+      { status:'busy', subject:'Meeting' },
+      { status:'available', subject:'' },
+    ]
+  },
+  { id:'t3', name:'Prof. S.P. Sonavne', email:'anita@cc.edu', password:'password123', role:'teacher',
+    department:'TOC', designation:'Assistant Professor', cabin:'IT Dept',
+    cabinX:25, cabinY:65, currentStatus:'busy', phone:'+91 9850574868',
+    subjects:['TOC','PDA','NFA'],
+    avatar:'AJ', avatarColor:'#f59e0b',
+    slots:[
+      { status:'available', subject:'' },
+      { status:'in_lecture', subject:'TOC' },
+      { status:'busy', subject:'Lab Supervision' },
+      { status:'available', subject:'' },
+      { status:'in_lecture', subject:'Electromagnetism' },
+      { status:'available', subject:'' },
+      { status:'available', subject:'' },
+    ]
+  },
+  { id:'t4', name:'Prof. Sanjay Kumar', email:'sanjay@cc.edu', password:'password123', role:'teacher',
+    department:'Computer Science', designation:'Professor', cabin:'Block-A, Room 205',
+    cabinX:50, cabinY:40, currentStatus:'available', phone:'+91 65432 10987',
+    subjects:['Algorithms','Data Structures','Theory of Computation'],
+    avatar:'SK', avatarColor:'#10b981',
+    slots:[
+      { status:'available', subject:'' },
+      { status:'in_lecture', subject:'Algorithms' },
+      { status:'in_lecture', subject:'Data Structures' },
+      { status:'available', subject:'' },
+      { status:'available', subject:'' },
+      { status:'in_lecture', subject:'ToC' },
+      { status:'available', subject:'' },
+    ]
+  },
+  { id:'t5', name:'Dr. Meera Patel', email:'meera@cc.edu', password:'password123', role:'teacher',
+    department:'Electronics', designation:'Associate Professor', cabin:'Block-D, Room 101',
+    cabinX:75, cabinY:25, currentStatus:'in_lecture', phone:'+91 54321 09876',
+    subjects:['Digital Electronics','VLSI Design','Signal Processing'],
+    avatar:'MP', avatarColor:'#ec4899',
+    slots:[
+      { status:'in_lecture', subject:'Digital Electronics' },
+      { status:'available', subject:'' },
+      { status:'in_lecture', subject:'VLSI' },
+      { status:'busy', subject:'Project Review' },
+      { status:'available', subject:'' },
+      { status:'available', subject:'' },
+      { status:'in_lecture', subject:'Signal Processing' },
+    ]
+  },
+  { id:'t6', name:'Prof. Vikram Singh', email:'vikram@cc.edu', password:'password123', role:'teacher',
+    department:'Mechanical', designation:'Assistant Professor', cabin:'Block-E, Room 204',
+    cabinX:35, cabinY:80, currentStatus:'available', phone:'+91 43210 98765',
+    subjects:['Thermodynamics','Fluid Mechanics','Manufacturing Processes'],
+    avatar:'VS', avatarColor:'#f97316',
+    slots:[
+      { status:'available', subject:'' },
+      { status:'available', subject:'' },
+      { status:'in_lecture', subject:'Thermodynamics' },
+      { status:'in_lecture', subject:'Fluid Mechanics' },
+      { status:'available', subject:'' },
+      { status:'busy', subject:'Lab Prep' },
+      { status:'available', subject:'' },
+    ]
+  },
+];
+
+const seedStudents = [
+  { id:'s1', name:'Pratiksha Bade', email:'pratiksha.bade@walchandsangli.ac.in', password:'password123', role:'student', department:'IT', division:'B', avatar:'AK', avatarColor:'#0ea5e9' },
+  { id:'s2', name:'Gajanan Domatwar', email:'gajanan.domatwar@walchandsangli.ac.in', password:'password123', role:'student', department:'IT', division:'B', avatar:'SR', avatarColor:'#ec4899' },
+  { id:'s3', name:'Anuj Jundhare', email:'anuj.jundhare@walchandsangli.ac.in', password:'password123', role:'student', department:'IT', division:'B', avatar:'RV', avatarColor:'#10b981' },
+];
+
+// ─── CONTEXT ─────────────────────────────────────────────────────
+const AppContext = createContext(null);
+function useApp() { return useContext(AppContext); }
+
+// ─── HELPERS ─────────────────────────────────────────────────────
+function getInitials(name) {
+  return name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+}
+function formatTime(d=new Date()) {
+  return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+function formatDate(d=new Date()) {
+  return d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function getStatusLabel(s) {
+  return s==='available'?'Available':s==='busy'?'Busy':'In Lecture';
+}
+function StatusBadge({status, size='sm'}) {
+  const cls = `badge status-${status} ${size==='xs'?'':''}`;
+  const dot = `dot-${status}`;
+  return (
+    <span className={`status-${status}`} style={{display:'inline-flex',alignItems:'center',gap:5,padding:'3px 10px',borderRadius:20,fontSize:12,fontWeight:600}}>
+      <span className={dot} style={{width:6,height:6,borderRadius:'50%',display:'inline-block'}}/>
+      {getStatusLabel(status)}
+    </span>
+  );
+}
+
+// ─── ICONS ───────────────────────────────────────────────────────
+const Icon = {
+  home: '⌂', teachers: '👨‍🏫', search: '🔍', chat: '💬', bell: '🔔', settings: '⚙',
+  user: '👤', logout: '→', edit: '✏', check: '✓', cross: '✕', star: '★',
+  location: '📍', phone: '📞', calendar: '📅', clock: '⏰', announce: '📢',
+  assignment: '📋', filter: '⊞', send: '▶', plus: '+', minus: '−', map: '🗺',
+  dept: '🏛', badge: '🎓', rep: '👑'
+};
+
+// SVG Icons
+function IconSVG({name, size=18, color='currentColor'}) {
+  const paths = {
+    home: 'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z M9 22V12h6v10',
+    teacher: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2 M9 11a4 4 0 100-8 4 4 0 000 8 M23 21v-2a4 4 0 00-3-3.87 M16 3.13a4 4 0 010 7.75',
+    search: 'M11 17a6 6 0 100-12 6 6 0 000 12z M21 21l-4.35-4.35',
+    chat: 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z',
+    bell: 'M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 01-3.46 0',
+    calendar: 'M3 4h18a2 2 0 012 2v14a2 2 0 01-2 2H3a2 2 0 01-2-2V6a2 2 0 012-2z M16 2v4 M8 2v4 M3 10h18',
+    map: 'M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4 M8 2v16 M16 6v16',
+    settings: 'M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z',
+    crown: 'M2 20h20 M5 20L3 8l4.5 4.5L12 4l4.5 8.5L21 8l-2 12',
+    send: 'M22 2L11 13 M22 2L15 22l-4-9-9-4z',
+    edit: 'M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7 M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z',
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {(paths[name]||'').split(' M').map((d,i)=>(
+        <path key={i} d={i===0?d:'M'+d}/>
+      ))}
+    </svg>
+  );
+}
+
+// ─── AVATAR ──────────────────────────────────────────────────────
+function Avatar({name, color, size=44, fontSize=15}) {
+  const initials = getInitials(name||'?');
+  return (
+    <div className="avatar" style={{width:size,height:size,fontSize,background:`${color}22`,color,border:`1.5px solid ${color}44`,flexShrink:0}}>
+      {initials}
+    </div>
+  );
+}
+
+// ─── APP PROVIDER ────────────────────────────────────────────────
+function AppProvider({ children }) {
+  const [user, setUser] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('cc_user')||'null'); } catch { return null; }
+  });
+  const [teachers, setTeachers] = useState(() => {
+    try {
+      const stored = localStorage.getItem('cc_teachers');
+      return stored ? JSON.parse(stored) : seedTeachers;
+    } catch { return seedTeachers; }
+  });
+  const [students] = useState(seedStudents);
+  const [repRequests, setRepRequests] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('cc_reps')||'[]'); } catch { return []; }
+  });
+  const [messages, setMessages] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('cc_msgs')||'[]'); } catch { return []; }
+  });
+  const [notifications, setNotifications] = useState([]);
+
+  useEffect(()=>{ localStorage.setItem('cc_teachers', JSON.stringify(teachers)); }, [teachers]);
+  useEffect(()=>{ localStorage.setItem('cc_reps', JSON.stringify(repRequests)); }, [repRequests]);
+  useEffect(()=>{ localStorage.setItem('cc_msgs', JSON.stringify(messages)); }, [messages]);
+
+  const login = (email, password) => {
+    const allUsers = [...seedTeachers, ...seedStudents];
+    const found = allUsers.find(u => u.email===email && u.password===password);
+    if (!found) return { error: 'Invalid email or password' };
+    const userData = { ...found };
+    delete userData.password;
+    delete userData.slots;
+    setUser(userData);
+    localStorage.setItem('cc_user', JSON.stringify(userData));
+    return { success: true, user: userData };
+  };
+
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem('cc_user');
+  };
+
+  const signup = (data) => {
+    const id = 's' + Date.now();
+    const newUser = { id, ...data, avatar:getInitials(data.name), avatarColor:'#0ea5e9', role:'student' };
+    setUser(newUser);
+    localStorage.setItem('cc_user', JSON.stringify(newUser));
+    return { success: true };
+  };
+
+  const updateSlot = (teacherId, slotIndex, updates) => {
+    setTeachers(prev => prev.map(t => {
+      if (t.id !== teacherId) return t;
+      const slots = [...t.slots];
+      slots[slotIndex] = { ...slots[slotIndex], ...updates };
+      const currentSlot = getCurrentSlot(slots);
+      return { ...t, slots, currentStatus: currentSlot ? currentSlot.status : t.currentStatus };
+    }));
+    addNotification(`Slot updated`, 'success');
+  };
+
+  const getCurrentSlot = (slots) => {
+    const now = new Date();
+    const h = now.getHours(), m = now.getMinutes();
+    const cur = h * 60 + m;
+    for (let i = 0; i < TIME_SLOTS.length; i++) {
+      const [sh,sm] = TIME_SLOTS[i].start.split(':').map(Number);
+      const [eh,em] = TIME_SLOTS[i].end.split(':').map(Number);
+      if (cur >= sh*60+sm && cur < eh*60+em) return slots[i];
+    }
+    return null;
+  };
+
+  const updateTeacherStatus = (teacherId, status) => {
+    setTeachers(prev => prev.map(t => t.id===teacherId ? {...t, currentStatus:status} : t));
+  };
+
+  const requestRole = (studentId, teacherId, roleType) => {
+    const existing = repRequests.find(r => r.studentId===studentId && r.teacherId===teacherId && r.roleType===roleType);
+    if (existing) return { error: 'Request already submitted' };
+    const req = { id:'r'+Date.now(), studentId, teacherId, roleType, status:'pending', createdAt:new Date().toISOString() };
+    setRepRequests(prev => [...prev, req]);
+    return { success: true };
+  };
+
+  const handleRepRequest = (reqId, status) => {
+    setRepRequests(prev => prev.map(r => r.id===reqId ? {...r, status} : r));
+    addNotification(`Representative request ${status}`, status==='approved'?'success':'error');
+  };
+
+  const sendMessage = (senderId, receiverId, content, type='message') => {
+    const msg = { id:'m'+Date.now(), senderId, receiverId, content, type, createdAt:new Date().toISOString(), isRead:false };
+    setMessages(prev => [...prev, msg]);
+    return msg;
+  };
+
+  const getConversation = (userId1, userId2) => {
+    return messages.filter(m => (m.senderId===userId1&&m.receiverId===userId2)||(m.senderId===userId2&&m.receiverId===userId1));
+  };
+
+  const addNotification = (text, type='info') => {
+    const n = { id:Date.now(), text, type };
+    setNotifications(prev => [...prev, n]);
+    setTimeout(() => setNotifications(prev => prev.filter(x=>x.id!==n.id)), 3000);
+  };
+
+  const isRepresentative = (studentId) => {
+    return repRequests.some(r => r.studentId===studentId && r.status==='approved');
+  };
+
+  const getTeacherById = (id) => teachers.find(t=>t.id===id);
+  const getStudentById = (id) => students.find(s=>s.id===id);
+  const getMyRepStatus = (studentId) => repRequests.filter(r=>r.studentId===studentId);
+  const getPendingRequests = (teacherId) => repRequests.filter(r=>r.teacherId===teacherId&&r.status==='pending');
+  const getApprovedReps = (teacherId) => repRequests.filter(r=>r.teacherId===teacherId&&r.status==='approved');
+
+  return (
+    <AppContext.Provider value={{
+      user, login, logout, signup, teachers, students, repRequests, messages,
+      updateSlot, updateTeacherStatus, requestRole, handleRepRequest,
+      sendMessage, getConversation, isRepresentative, getTeacherById, getStudentById,
+      getMyRepStatus, getPendingRequests, getApprovedReps, notifications, addNotification,
+    }}>
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+// ─── NOTIFICATION TOAST ──────────────────────────────────────────
+function Notifications() {
+  const { notifications } = useApp();
+  return (
+    <div style={{position:'fixed',top:20,right:20,zIndex:9999,display:'flex',flexDirection:'column',gap:8}}>
+      {notifications.map(n => (
+        <div key={n.id} className="fade-in" style={{
+          padding:'12px 20px', borderRadius:12, fontSize:14, fontWeight:500,
+          background: n.type==='success'?'rgba(16,185,129,0.15)':n.type==='error'?'rgba(239,68,68,0.15)':'rgba(14,165,233,0.15)',
+          border:`1px solid ${n.type==='success'?'rgba(16,185,129,0.3)':n.type==='error'?'rgba(239,68,68,0.3)':'rgba(14,165,233,0.3)'}`,
+          color: n.type==='success'?'#10b981':n.type==='error'?'#ef4444':'#38bdf8',
+          backdropFilter:'blur(20px)', minWidth:200
+        }}>
+          {n.type==='success'?'✓ ':n.type==='error'?'✕ ':'ℹ '}{n.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── AUTH PAGES ──────────────────────────────────────────────────
+function AuthPage() {
+  const [mode, setMode] = useState('login');
+  const [role, setRole] = useState('student');
+  const [form, setForm] = useState({ name:'', email:'', password:'', department:'Computer Science', division:'A' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { login, signup } = useApp();
+
+  const handle = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    await new Promise(r=>setTimeout(r,600));
+
+    if (mode==='login') {
+      const res = login(form.email, form.password);
+      if (res.error) setError(res.error);
+    } else {
+      if (!form.name || !form.email || !form.password) { setError('All fields are required'); setLoading(false); return; }
+      signup({ ...form, role });
+    }
+    setLoading(false);
+  };
+
+  const demoLogin = (email) => {
+    setForm(f => ({...f, email, password:'password123'}));
+  };
+
+  return (
+    <div className="auth-bg">
+      {/* Orbs */}
+      <div className="auth-orb" style={{width:400,height:400,background:'radial-gradient(circle,rgba(14,165,233,0.15),transparent)',top:-100,left:-100}}/>
+      <div className="auth-orb" style={{width:300,height:300,background:'radial-gradient(circle,rgba(139,92,246,0.1),transparent)',bottom:-50,right:-50}}/>
+      
+      <div style={{position:'relative',zIndex:1,width:'100%',maxWidth:860,padding:'0 20px'}}>
+        {/* Header */}
+        <div className="text-center mb24" style={{marginBottom:32}}>
+          <div className="logo" style={{fontSize:'2.2rem',marginBottom:8}}>CampusConnect</div>
+          <p className="text2" style={{fontSize:15}}>Smart Teacher Availability System</p>
+        </div>
+
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:24,alignItems:'start'}}>
+          {/* Login Form */}
+          <div className="auth-card">
+            <h2 style={{fontSize:22,fontWeight:700,marginBottom:4}}>Welcome back</h2>
+            <p className="text2 text-sm mb24" style={{marginBottom:24}}>Sign in to your account</p>
+
+            {/* Role tabs */}
+            <div className="tabs mb24" style={{marginBottom:20}}>
+              {['student','teacher'].map(r=>(
+                <div key={r} className={`tab ${role===r?'active':''}`} onClick={()=>setRole(r)} style={{textTransform:'capitalize',flex:1,textAlign:'center'}}>
+                  {r==='student'?'🎓':'👨‍🏫'} {r}
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={handle}>
+              {mode==='signup' && (
+                <div className="mb12">
+                  <label className="text-sm text2 mb4" style={{display:'block',marginBottom:6}}>Full Name</label>
+                  <input className="input" placeholder="Enter your full name" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/>
+                </div>
+              )}
+              <div className="mb12">
+                <label className="text-sm text2" style={{display:'block',marginBottom:6}}>Email Address</label>
+                <input className="input" type="email" placeholder="Enter your email" value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))}/>
+              </div>
+              <div className="mb16">
+                <label className="text-sm text2" style={{display:'block',marginBottom:6}}>Password</label>
+                <input className="input" type="password" placeholder="Enter password" value={form.password} onChange={e=>setForm(f=>({...f,password:e.target.value}))}/>
+              </div>
+              {mode==='signup' && (
+                <>
+                  <div className="mb12">
+                    <label className="text-sm text2" style={{display:'block',marginBottom:6}}>Department</label>
+                    <select className="input select" value={form.department} onChange={e=>setForm(f=>({...f,department:e.target.value}))}>
+                      {DEPTS.map(d=><option key={d}>{d}</option>)}
+                    </select>
+                  </div>
+                  {role==='student' && (
+                    <div className="mb12">
+                      <label className="text-sm text2" style={{display:'block',marginBottom:6}}>Division</label>
+                      <select className="input select" value={form.division} onChange={e=>setForm(f=>({...f,division:e.target.value}))}>
+                        {DIVISIONS.map(d=><option key={d}>Division {d}</option>)}
+                      </select>
+                    </div>
+                  )}
+                </>
+              )}
+              {error && <div style={{color:'#ef4444',fontSize:13,marginBottom:12,padding:'8px 12px',background:'rgba(239,68,68,0.1)',borderRadius:8}}>{error}</div>}
+              <button className="btn btn-primary" style={{width:'100%',justifyContent:'center',padding:'13px'}} disabled={loading}>
+                {loading ? <span className="spin" style={{display:'inline-block',width:18,height:18,border:'2px solid rgba(255,255,255,0.3)',borderTopColor:'#fff',borderRadius:'50%'}}></span>
+                  : (mode==='login'?'Sign In':'Create Account')}
+              </button>
+            </form>
+            <div className="divider"/>
+            <p className="text-center text-sm text2">
+              {mode==='login' ? "Don't have an account? " : "Already have an account? "}
+              <span style={{color:'var(--teal)',cursor:'pointer',fontWeight:500}} onClick={()=>setMode(m=>m==='login'?'signup':'login')}>
+                {mode==='login'?'Sign up':'Sign in'}
+              </span>
+            </p>
+          </div>
+
+          {/* Demo Accounts */}
+          <div>
+            <div className="card card-inner mb16">
+              <h3 style={{fontSize:15,fontWeight:600,marginBottom:12}}>🎓 Demo Student Accounts</h3>
+              {seedStudents.map(s=>(
+                <div key={s.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
+                  <div style={{display:'flex',alignItems:'center',gap:10}}>
+                    <Avatar name={s.name} color={s.avatarColor} size={36} fontSize={13}/>
+                    <div>
+                      <div style={{fontSize:13,fontWeight:500}}>{s.name}</div>
+                      <div style={{fontSize:11,color:'var(--text3)'}}>{s.email}</div>
+                    </div>
+                  </div>
+                  <button className="btn btn-ghost btn-sm" onClick={()=>{setRole('student');demoLogin(s.email);}}>
+                    Use
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="card card-inner">
+              <h3 style={{fontSize:15,fontWeight:600,marginBottom:12}}>👨‍🏫 Demo Teacher Accounts</h3>
+              {seedTeachers.slice(0,3).map(t=>(
+                <div key={t.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
+                  <div style={{display:'flex',alignItems:'center',gap:10}}>
+                    <Avatar name={t.name} color={t.avatarColor} size={36} fontSize={13}/>
+                    <div>
+                      <div style={{fontSize:13,fontWeight:500}}>{t.name}</div>
+                      <div style={{fontSize:11,color:'var(--text3)'}}>{t.designation}</div>
+                    </div>
+                  </div>
+                  <button className="btn btn-ghost btn-sm" onClick={()=>{setRole('teacher');demoLogin(t.email);}}>
+                    Use
+                  </button>
+                </div>
+              ))}
+              <p style={{fontSize:11,color:'var(--text3)',marginTop:8}}>Password for all: password123</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SIDEBAR ─────────────────────────────────────────────────────
+function Sidebar({ page, setPage }) {
+  const { user, logout, repRequests, getPendingRequests, isRepresentative } = useApp();
+  const isTeacher = user.role === 'teacher';
+  const pendingCount = isTeacher ? getPendingRequests(user.id).length : 0;
+  const canChat = isTeacher || isRepresentative(user.id);
+
+  const teacherNav = [
+    { id:'dashboard', label:'Dashboard', icon:'home' },
+    { id:'timetable', label:'My Timetable', icon:'calendar' },
+    { id:'representatives', label:'Representatives', icon:'crown' },
+    { id:'announcements', label:'Announcements', icon:'bell' },
+    { id:'chat', label:'Chat', icon:'chat', badge: canChat },
+  ];
+  const studentNav = [
+    { id:'dashboard', label:'Dashboard', icon:'home' },
+    { id:'teachers', label:'Find Teachers', icon:'teacher' },
+    { id:'my-role', label:'My Role', icon:'crown' },
+    { id:'chat', label:'Chat', icon:'chat', badge: canChat },
+    { id:'announcements', label:'Announcements', icon:'bell' },
+  ];
+  const nav = isTeacher ? teacherNav : studentNav;
+
+  return (
+    <div className="sidebar">
+      {/* Logo */}
+      <div style={{padding:'24px 20px 16px',borderBottom:'1px solid var(--border)'}}>
+        <div className="logo" style={{fontSize:'1.3rem'}}>CampusConnect</div>
+        <div style={{fontSize:11,color:'var(--text3)',marginTop:2}}>Smart Availability System</div>
+      </div>
+
+      {/* User */}
+      <div style={{padding:'16px 20px',borderBottom:'1px solid var(--border)'}}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <Avatar name={user.name} color={user.avatarColor||'#0ea5e9'} size={38} fontSize={13}/>
+          <div style={{flex:1,minWidth:0}} className="nav-label">
+            <div style={{fontSize:13,fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{user.name}</div>
+            <div style={{fontSize:11,color:'var(--text3)',textTransform:'capitalize'}}>{user.role} {user.department ? `· ${user.department.split(' ')[0]}` : ''}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Nav */}
+      <nav style={{flex:1,padding:'8px 0',overflowY:'auto'}}>
+        {nav.map(item => (
+          <div key={item.id} className={`nav-item ${page===item.id?'active':''}`} onClick={()=>setPage(item.id)}>
+            <span style={{position:'relative',display:'inline-flex'}}>
+              <IconSVG name={item.icon} size={18} color={page===item.id?'var(--teal)':'var(--text3)'}/>
+              {item.id==='representatives' && pendingCount > 0 && (
+                <span className="notif-dot"/>
+              )}
+            </span>
+            <span className="nav-label">{item.label}</span>
+            {item.id==='representatives' && pendingCount > 0 && (
+              <span style={{marginLeft:'auto',background:'var(--red)',color:'#fff',fontSize:11,padding:'1px 7px',borderRadius:10,minWidth:20,textAlign:'center'}} className="nav-label">{pendingCount}</span>
+            )}
+          </div>
+        ))}
+      </nav>
+
+      {/* Logout */}
+      <div style={{padding:'12px',borderTop:'1px solid var(--border)'}}>
+        <div className="nav-item" onClick={logout} style={{borderRadius:8,padding:'10px 12px'}}>
+          <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="var(--text3)" strokeWidth="2" strokeLinecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4 M16 17l5-5-5-5 M21 12H9"/></svg>
+          <span className="nav-label" style={{fontSize:14}}>Sign Out</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── TEACHER DASHBOARD ───────────────────────────────────────────
+function TeacherDashboard() {
+  const { user, teachers, updateTeacherStatus } = useApp();
+  const teacher = teachers.find(t=>t.id===user.id);
+  const [time, setTime] = useState(new Date());
+
+  useEffect(() => {
+    const t = setInterval(()=>setTime(new Date()),1000);
+    return ()=>clearInterval(t);
+  }, []);
+
+  if (!teacher) return null;
+
+  const getCurrentSlotIndex = () => {
+    const h = time.getHours(), m = time.getMinutes();
+    const cur = h * 60 + m;
+    for (let i = 0; i < TIME_SLOTS.length; i++) {
+      const [sh,sm] = TIME_SLOTS[i].start.split(':').map(Number);
+      const [eh,em] = TIME_SLOTS[i].end.split(':').map(Number);
+      if (cur >= sh*60+sm && cur < eh*60+em) return i;
+    }
+    return -1;
+  };
+
+  const currentIdx = getCurrentSlotIndex();
+  const stats = {
+    available: teacher.slots.filter(s=>s.status==='available').length,
+    busy: teacher.slots.filter(s=>s.status==='busy').length,
+    lecture: teacher.slots.filter(s=>s.status==='in_lecture').length,
+  };
+
+  return (
+    <div style={{padding:'28px 32px'}}>
+      {/* Header */}
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:28}}>
+        <div>
+          <h2 style={{fontSize:26,fontWeight:800,marginBottom:4}}>Good {time.getHours()<12?'Morning':time.getHours()<17?'Afternoon':'Evening'}, {teacher.name.split(' ')[1]}! 👋</h2>
+          <p className="text2 text-sm">{formatDate(time)} · {formatTime(time)}</p>
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <span className="text-sm text2">Overall Status:</span>
+          <select className="select" value={teacher.currentStatus} onChange={e=>updateTeacherStatus(teacher.id, e.target.value)} style={{background:'var(--bg3)'}}>
+            <option value="available">🟢 Available</option>
+            <option value="busy">🔴 Busy</option>
+            <option value="in_lecture">🟡 In Lecture</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid g4 gap16" style={{marginBottom:24}}>
+        <StatCard icon="📚" label="Total Slots" value={7} color="#0ea5e9"/>
+        <StatCard icon="✅" label="Available" value={stats.available} color="#10b981"/>
+        <StatCard icon="📖" label="In Lecture" value={stats.lecture} color="#eab308"/>
+        <StatCard icon="❌" label="Busy" value={stats.busy} color="#ef4444"/>
+      </div>
+
+      {/* Profile summary */}
+      <div style={{display:'grid',gridTemplateColumns:'1fr 300px',gap:20,marginBottom:24}}>
+        <div className="card card-inner">
+          <h3 style={{fontSize:16,fontWeight:700,marginBottom:16}}>Quick Profile</h3>
+          <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:16}}>
+            <Avatar name={teacher.name} color={teacher.avatarColor} size={64} fontSize={22}/>
+            <div>
+              <div style={{fontSize:18,fontWeight:700}}>{teacher.name}</div>
+              <div style={{fontSize:13,color:'var(--text2)',marginTop:2}}>{teacher.designation} · {teacher.department}</div>
+              <StatusBadge status={teacher.currentStatus}/>
+            </div>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+            <InfoRow icon="📍" label="Cabin" value={teacher.cabin}/>
+            <InfoRow icon="📞" label="Phone" value={teacher.phone}/>
+          </div>
+          <div style={{marginTop:12}}>
+            <div className="text-sm text2 mb4" style={{marginBottom:6}}>Subjects</div>
+            <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+              {teacher.subjects.map(s=>(
+                <span key={s} style={{fontSize:12,padding:'3px 10px',background:'rgba(14,165,233,0.1)',color:'var(--teal)',borderRadius:20,border:'1px solid rgba(14,165,233,0.2)'}}>{s}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="card card-inner">
+          <h3 style={{fontSize:15,fontWeight:700,marginBottom:14}}>Today's Summary</h3>
+          {currentIdx >= 0 ? (
+            <div style={{padding:'12px 14px',background:'rgba(14,165,233,0.08)',border:'1px solid rgba(14,165,233,0.2)',borderRadius:10,marginBottom:12}}>
+              <div className="text-sm text2">Current Slot</div>
+              <div style={{fontWeight:700,marginTop:2}}>{TIME_SLOTS[currentIdx].label}</div>
+              <StatusBadge status={teacher.slots[currentIdx].status}/>
+              {teacher.slots[currentIdx].subject && <div className="text-sm text2 mt4" style={{marginTop:4}}>{teacher.slots[currentIdx].subject}</div>}
+            </div>
+          ) : (
+            <div style={{padding:'12px 14px',background:'var(--glass)',borderRadius:10,marginBottom:12,textAlign:'center'}}>
+              <div className="text2 text-sm">No active slot right now</div>
+            </div>
+          )}
+          {currentIdx >= 0 && currentIdx < TIME_SLOTS.length - 1 && (
+            <div>
+              <div className="text-sm text2 mb4" style={{marginBottom:6}}>Next Slot</div>
+              <div style={{fontSize:13,color:'var(--text)'}}>{TIME_SLOTS[currentIdx+1].label}</div>
+              <StatusBadge status={teacher.slots[currentIdx+1].status}/>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfoRow({ icon, label, value }) {
+  return (
+    <div style={{display:'flex',gap:6,alignItems:'flex-start',padding:'6px 0'}}>
+      <span style={{fontSize:14}}>{icon}</span>
+      <div>
+        <div style={{fontSize:11,color:'var(--text3)'}}>{label}</div>
+        <div style={{fontSize:13,color:'var(--text)'}}>{value}</div>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ icon, label, value, color }) {
+  return (
+    <div className="stat-card">
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+        <div className="stat-icon" style={{background:`${color}18`}}><span style={{fontSize:18}}>{icon}</span></div>
+      </div>
+      <div style={{fontSize:26,fontWeight:800,fontFamily:'Outfit'}}>{value}</div>
+      <div style={{fontSize:13,color:'var(--text2)',marginTop:2}}>{label}</div>
+    </div>
+  );
+}
+
+// ─── TEACHER TIMETABLE ───────────────────────────────────────────
+function TeacherTimetable() {
+  const { user, teachers, updateSlot } = useApp();
+  const teacher = teachers.find(t=>t.id===user.id);
+  const [editingSlot, setEditingSlot] = useState(null);
+  const [editData, setEditData] = useState({});
+
+  if (!teacher) return null;
+
+  const now = new Date();
+  const curH = now.getHours(), curM = now.getMinutes();
+  const curMins = curH*60+curM;
+
+  const isCurrentSlot = (idx) => {
+    const [sh,sm] = TIME_SLOTS[idx].start.split(':').map(Number);
+    const [eh,em] = TIME_SLOTS[idx].end.split(':').map(Number);
+    return curMins >= sh*60+sm && curMins < eh*60+em;
+  };
+
+  const startEdit = (idx) => {
+    setEditingSlot(idx);
+    setEditData({ ...teacher.slots[idx] });
+  };
+
+  const saveEdit = () => {
+    updateSlot(teacher.id, editingSlot, editData);
+    setEditingSlot(null);
+  };
+
+  return (
+    <div style={{padding:'28px 32px'}}>
+      <div style={{marginBottom:24}}>
+        <h2 style={{fontSize:26,fontWeight:800,marginBottom:4}}>My Timetable</h2>
+        <p className="text2 text-sm">{formatDate()} · Click any slot to update your status</p>
+      </div>
+
+      <div style={{display:'flex',flexDirection:'column',gap:10}}>
+        {TIME_SLOTS.map((slot,idx) => {
+          const s = teacher.slots[idx];
+          const isCurrent = isCurrentSlot(idx);
+          return (
+            <div key={idx} className="fade-in" style={{
+              background: isCurrent ? 'rgba(14,165,233,0.06)' : 'var(--bg3)',
+              border: `1px solid ${isCurrent ? 'rgba(14,165,233,0.3)' : 'var(--border)'}`,
+              borderRadius:12, padding:'16px 20px', transition:'all 0.2s',
+              position:'relative', overflow:'hidden'
+            }}>
+              {isCurrent && <div style={{position:'absolute',left:0,top:0,bottom:0,width:3,background:'var(--teal)'}}/>}
+              
+              {editingSlot === idx ? (
+                <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+                  <div style={{fontSize:13,fontWeight:600,color:'var(--teal)',minWidth:130}}>{slot.label}</div>
+                  <input className="input" style={{flex:1,minWidth:120,padding:'8px 12px',fontSize:13}} placeholder="Subject / Activity"
+                    value={editData.subject||''} onChange={e=>setEditData(d=>({...d,subject:e.target.value}))}/>
+                  <select className="select" value={editData.status} onChange={e=>setEditData(d=>({...d,status:e.target.value}))} style={{padding:'8px 12px',fontSize:13}}>
+                    <option value="available">🟢 Available</option>
+                    <option value="in_lecture">🟡 In Lecture</option>
+                    <option value="busy">🔴 Busy</option>
+                  </select>
+                  <button className="btn btn-success btn-sm" onClick={saveEdit}>Save</button>
+                  <button className="btn btn-ghost btn-sm" onClick={()=>setEditingSlot(null)}>Cancel</button>
+                </div>
+              ) : (
+                <div style={{display:'flex',alignItems:'center',gap:16}}>
+                  <div style={{minWidth:140}}>
+                    <div style={{fontSize:13,fontWeight:600,color: isCurrent?'var(--teal)':'var(--text)'}}>{slot.label}</div>
+                    {isCurrent && <div style={{fontSize:10,color:'var(--teal)',marginTop:2,fontWeight:600,letterSpacing:'0.05em'}}>CURRENT</div>}
+                  </div>
+                  <div style={{flex:1}}>
+                    {s.subject ? (
+                      <span style={{fontSize:14,fontWeight:500}}>{s.subject}</span>
+                    ) : (
+                      <span className="text3 text-sm">No subject set</span>
+                    )}
+                  </div>
+                  <StatusBadge status={s.status}/>
+                  <button className="btn btn-ghost btn-sm" onClick={()=>startEdit(idx)} style={{padding:'6px 12px',gap:6}}>
+                    <IconSVG name="edit" size={14} color="var(--text2)"/>
+                    Edit
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── STUDENT DASHBOARD ───────────────────────────────────────────
+function StudentDashboard() {
+  const { user, teachers, isRepresentative, repRequests } = useApp();
+  const [time, setTime] = useState(new Date());
+
+  useEffect(()=>{const t=setInterval(()=>setTime(new Date()),1000);return()=>clearInterval(t);},[]);
+
+  const isRep = isRepresentative(user.id);
+  const stats = {
+    available: teachers.filter(t=>t.currentStatus==='available').length,
+    busy: teachers.filter(t=>t.currentStatus==='busy').length,
+    lecture: teachers.filter(t=>t.currentStatus==='in_lecture').length,
+  };
+
+  const myReps = repRequests.filter(r=>r.studentId===user.id);
+
+  return (
+    <div style={{padding:'28px 32px'}}>
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:28}}>
+        <div>
+          <h2 style={{fontSize:26,fontWeight:800,marginBottom:4}}>Hello, {user.name.split(' ')[0]}! 👋</h2>
+          <p className="text2 text-sm">{formatDate(time)} · {formatTime(time)}</p>
+        </div>
+        {isRep && (
+          <div style={{display:'flex',gap:6}}>
+            {myReps.filter(r=>r.status==='approved').map(r=>(
+              <span key={r.id} className={`badge badge-${r.roleType.toLowerCase()}`}>{r.roleType}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Stats */}
+      <div className="grid g3 gap16" style={{marginBottom:24}}>
+        <StatCard icon="🏛" label="Total Teachers" value={teachers.length} color="#0ea5e9"/>
+        <StatCard icon="✅" label="Available Now" value={stats.available} color="#10b981"/>
+        <StatCard icon="📖" label="In Lecture" value={stats.lecture} color="#eab308"/>
+      </div>
+
+      {/* Recent teachers */}
+      <div style={{marginBottom:24}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}}>
+          <h3 style={{fontSize:17,fontWeight:700}}>All Teachers</h3>
+          <span className="text-sm text2">{teachers.length} faculty members</span>
+        </div>
+        <div className="grid g3 gap16">
+          {teachers.slice(0,3).map(t=>(
+            <MiniTeacherCard key={t.id} teacher={t}/>
+          ))}
+        </div>
+      </div>
+
+      {/* Rep status */}
+      {myReps.length > 0 && (
+        <div className="card card-inner">
+          <h3 style={{fontSize:15,fontWeight:700,marginBottom:12}}>👑 Your Representative Roles</h3>
+          {myReps.map(r=>(
+            <div key={r.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
+              <span className={`badge badge-${r.roleType.toLowerCase()}`}>{r.roleType}</span>
+              <span style={{
+                fontSize:12,padding:'3px 10px',borderRadius:20,
+                background:r.status==='approved'?'rgba(16,185,129,0.12)':r.status==='rejected'?'rgba(239,68,68,0.12)':'rgba(245,158,11,0.12)',
+                color:r.status==='approved'?'var(--green)':r.status==='rejected'?'var(--red)':'var(--amber)',
+              }}>
+                {r.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MiniTeacherCard({teacher, onClick}) {
+  return (
+    <div className="card" style={{cursor:'pointer'}} onClick={onClick}>
+      <div style={{padding:'16px'}}>
+        <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
+          <Avatar name={teacher.name} color={teacher.avatarColor} size={40} fontSize={14}/>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:13,fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{teacher.name}</div>
+            <div style={{fontSize:11,color:'var(--text3)'}}>{teacher.designation}</div>
+          </div>
+        </div>
+        <div style={{fontSize:11,color:'var(--text2)',marginBottom:8}}>{teacher.department}</div>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+          <StatusBadge status={teacher.currentStatus}/>
+          <span style={{fontSize:11,color:'var(--text3)'}}>{teacher.cabin}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── FIND TEACHERS ───────────────────────────────────────────────
+function FindTeachers() {
+  const { teachers, user } = useApp();
+  const [search, setSearch] = useState('');
+  const [deptFilter, setDeptFilter] = useState('');
+  const [divFilter, setDivFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [selectedTeacher, setSelectedTeacher] = useState(null);
+  const [suggestions, setSuggestions] = useState([]);
+  const searchRef = useRef(null);
+
+  const debounceRef = useRef(null);
+
+  const handleSearch = (v) => {
+    setSearch(v);
+    clearTimeout(debounceRef.current);
+    if (v.length > 1) {
+      debounceRef.current = setTimeout(() => {
+        const sugs = teachers.filter(t =>
+          t.name.toLowerCase().includes(v.toLowerCase()) ||
+          t.department.toLowerCase().includes(v.toLowerCase()) ||
+          t.designation.toLowerCase().includes(v.toLowerCase())
+        ).slice(0,5);
+        setSuggestions(sugs);
+      }, 300);
+    } else {
+      setSuggestions([]);
+    }
+  };
+
+  const filtered = teachers.filter(t => {
+    const q = search.toLowerCase();
+    const matchSearch = !q || t.name.toLowerCase().includes(q) || t.department.toLowerCase().includes(q) || t.designation.toLowerCase().includes(q);
+    const matchDept = !deptFilter || t.department === deptFilter;
+    const matchStatus = !statusFilter || t.currentStatus === statusFilter;
+    return matchSearch && matchDept && matchStatus;
+  });
+
+  if (selectedTeacher) {
+    return <TeacherProfile teacher={selectedTeacher} onBack={()=>setSelectedTeacher(null)}/>;
+  }
+
+  return (
+    <div style={{padding:'28px 32px'}}>
+      <div style={{marginBottom:24}}>
+        <h2 style={{fontSize:26,fontWeight:800,marginBottom:4}}>Find Teachers</h2>
+        <p className="text2 text-sm">Search for faculty members and check their availability</p>
+      </div>
+
+      {/* Search bar */}
+      <div style={{position:'relative',marginBottom:16}}>
+        <div style={{position:'absolute',left:14,top:'50%',transform:'translateY(-50%)',pointerEvents:'none'}}>
+          <IconSVG name="search" size={16} color="var(--text3)"/>
+        </div>
+        <input className="input" ref={searchRef} style={{paddingLeft:42,fontSize:15,height:48}}
+          placeholder="Search by teacher name, department, or designation..."
+          value={search} onChange={e=>handleSearch(e.target.value)}
+          onBlur={()=>setTimeout(()=>setSuggestions([]),150)}
+        />
+        {suggestions.length > 0 && (
+          <div style={{position:'absolute',top:'calc(100% + 4px)',left:0,right:0,background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:12,zIndex:100,overflow:'hidden',boxShadow:'0 8px 30px rgba(0,0,0,0.4)'}}>
+            {suggestions.map(s=>(
+              <div key={s.id} style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',cursor:'pointer',transition:'background 0.15s'}}
+                onMouseDown={()=>{setSelectedTeacher(s);setSearch('');setSuggestions([]);}}
+                onMouseEnter={e=>e.currentTarget.style.background='var(--glass)'}
+                onMouseLeave={e=>e.currentTarget.style.background='transparent'}
+              >
+                <Avatar name={s.name} color={s.avatarColor} size={32} fontSize={12}/>
+                <div>
+                  <div style={{fontSize:13,fontWeight:500}}>{s.name}</div>
+                  <div style={{fontSize:11,color:'var(--text3)'}}>{s.designation} · {s.department}</div>
+                </div>
+                <StatusBadge status={s.currentStatus}/>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Filters */}
+      <div style={{display:'flex',gap:10,marginBottom:20,flexWrap:'wrap'}}>
+        <select className="select" value={deptFilter} onChange={e=>setDeptFilter(e.target.value)}>
+          <option value="">All Departments</option>
+          {[...new Set(teachers.map(t=>t.department))].map(d=><option key={d}>{d}</option>)}
+        </select>
+        <select className="select" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>
+          <option value="">All Status</option>
+          <option value="available">🟢 Available</option>
+          <option value="in_lecture">🟡 In Lecture</option>
+          <option value="busy">🔴 Busy</option>
+        </select>
+        {(deptFilter || statusFilter || search) && (
+          <button className="btn btn-ghost btn-sm" onClick={()=>{setDeptFilter('');setStatusFilter('');setSearch('');}}>
+            Clear Filters
+          </button>
+        )}
+        <div style={{marginLeft:'auto',display:'flex',alignItems:'center',gap:6}}>
+          <span className="text-sm text2">{filtered.length} teacher{filtered.length!==1?'s':''} found</span>
+        </div>
+      </div>
+
+      {/* Teacher cards grid */}
+      <div className="grid g3 gap16">
+        {filtered.map(t=>(
+          <TeacherCard key={t.id} teacher={t} onClick={()=>setSelectedTeacher(t)}/>
+        ))}
+      </div>
+
+      {filtered.length === 0 && (
+        <div style={{textAlign:'center',padding:'60px 0',color:'var(--text3)'}}>
+          <div style={{fontSize:40,marginBottom:12}}>🔍</div>
+          <div style={{fontSize:16,fontWeight:500}}>No teachers found</div>
+          <div style={{fontSize:13,marginTop:4}}>Try adjusting your search or filters</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TeacherCard({ teacher, onClick }) {
+  const now = new Date();
+  const curMins = now.getHours()*60 + now.getMinutes();
+  const getCurrentSlot = () => {
+    for (let i=0;i<TIME_SLOTS.length;i++){
+      const [sh,sm]=TIME_SLOTS[i].start.split(':').map(Number);
+      const [eh,em]=TIME_SLOTS[i].end.split(':').map(Number);
+      if(curMins>=sh*60+sm&&curMins<eh*60+em) return {...teacher.slots[i], slot:TIME_SLOTS[i]};
+    }
+    return null;
+  };
+  const curSlot = getCurrentSlot();
+
+  return (
+    <div className="card" style={{cursor:'pointer'}} onClick={onClick}>
+      <div style={{padding:'20px'}}>
+        {/* Header */}
+        <div style={{display:'flex',alignItems:'flex-start',gap:12,marginBottom:12}}>
+          <div style={{position:'relative'}}>
+            <Avatar name={teacher.name} color={teacher.avatarColor} size={48} fontSize={17}/>
+            <span className={`dot-${teacher.currentStatus}`} style={{position:'absolute',bottom:2,right:2,width:10,height:10,borderRadius:'50%',border:'2px solid var(--bg3)'}}/>
+          </div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:15,fontWeight:700,marginBottom:2}}>{teacher.name}</div>
+            <div style={{fontSize:12,color:'var(--text2)'}}>{teacher.designation}</div>
+            <div style={{fontSize:12,color:'var(--text3)'}}>{teacher.department}</div>
+          </div>
+        </div>
+
+        {/* Status */}
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:10}}>
+          <StatusBadge status={teacher.currentStatus}/>
+        </div>
+
+        {/* Current slot */}
+        {curSlot && (
+          <div style={{padding:'8px 10px',background:'rgba(14,165,233,0.06)',border:'1px solid rgba(14,165,233,0.15)',borderRadius:8,marginBottom:10}}>
+            <div style={{fontSize:11,color:'var(--teal)',fontWeight:600,marginBottom:2}}>CURRENT SLOT</div>
+            <div style={{fontSize:12,color:'var(--text)'}}>{curSlot.slot.label}</div>
+            {curSlot.subject && <div style={{fontSize:11,color:'var(--text2)',marginTop:1}}>{curSlot.subject}</div>}
+          </div>
+        )}
+
+        {/* Location */}
+        <div style={{display:'flex',alignItems:'center',gap:5}}>
+          <span style={{fontSize:12}}>📍</span>
+          <span style={{fontSize:12,color:'var(--text2)'}}>{teacher.cabin}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── TEACHER PROFILE VIEW ────────────────────────────────────────
+function TeacherProfile({ teacher, onBack }) {
+  const { user, requestRole, getMyRepStatus, repRequests, isRepresentative } = useApp();
+  const [activeTab, setActiveTab] = useState('timetable');
+  const [reqRole, setReqRole] = useState('');
+  const [reqMsg, setReqMsg] = useState('');
+  const isStudent = user.role === 'student';
+
+  const handleRequest = (roleType) => {
+    const res = requestRole(user.id, teacher.id, roleType);
+    setReqMsg(res.error || `Request for ${roleType} submitted!`);
+    setTimeout(()=>setReqMsg(''),3000);
+  };
+
+  const myReqs = repRequests.filter(r=>r.studentId===user.id && r.teacherId===teacher.id);
+
+  const now = new Date();
+  const curMins = now.getHours()*60 + now.getMinutes();
+  const isCurrentSlot = (idx) => {
+    const [sh,sm]=TIME_SLOTS[idx].start.split(':').map(Number);
+    const [eh,em]=TIME_SLOTS[idx].end.split(':').map(Number);
+    return curMins>=sh*60+sm&&curMins<eh*60+em;
+  };
+
+  return (
+    <div style={{padding:'28px 32px'}}>
+      {/* Back button */}
+      <button className="btn btn-ghost btn-sm" onClick={onBack} style={{marginBottom:20,gap:8}}>
+        <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5 M12 5l-7 7 7 7"/></svg>
+        Back to Teachers
+      </button>
+
+      {/* Profile header */}
+      <div className="card" style={{marginBottom:20}}>
+        <div style={{padding:'24px',background:'linear-gradient(135deg,rgba(14,165,233,0.08),rgba(139,92,246,0.05))',borderRadius:'16px 16px 0 0'}}>
+          <div style={{display:'flex',alignItems:'flex-start',gap:16,flexWrap:'wrap'}}>
+            <div style={{position:'relative'}}>
+              <Avatar name={teacher.name} color={teacher.avatarColor} size={72} fontSize={24}/>
+              <span className={`dot-${teacher.currentStatus}`} style={{position:'absolute',bottom:3,right:3,width:14,height:14,borderRadius:'50%',border:'2px solid var(--bg3)'}}/>
+            </div>
+            <div style={{flex:1}}>
+              <h2 style={{fontSize:22,fontWeight:800,marginBottom:4}}>{teacher.name}</h2>
+              <div style={{fontSize:14,color:'var(--text2)',marginBottom:6}}>{teacher.designation} · {teacher.department}</div>
+              <StatusBadge status={teacher.currentStatus}/>
+              <div style={{display:'flex',gap:16,marginTop:12,flexWrap:'wrap'}}>
+                <div style={{display:'flex',alignItems:'center',gap:5,fontSize:13,color:'var(--text2)'}}>
+                  <span>📍</span> {teacher.cabin}
+                </div>
+                <div style={{display:'flex',alignItems:'center',gap:5,fontSize:13,color:'var(--text2)'}}>
+                  <span>📞</span> {teacher.phone}
+                </div>
+              </div>
+            </div>
+            {isStudent && (
+              <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+                {['CR','GR','BR'].map(role=>{
+                  const existing = myReqs.find(r=>r.roleType===role);
+                  return (
+                    <button key={role} className={`btn btn-ghost btn-sm badge-${role.toLowerCase()}`}
+                      onClick={()=>!existing && handleRequest(role)}
+                      disabled={!!existing}
+                      style={{opacity:existing?0.7:1}}
+                    >
+                      {existing ? `${role} ${existing.status}` : `Request ${role}`}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          {reqMsg && <div style={{marginTop:10,fontSize:13,color:'var(--teal)',padding:'6px 10px',background:'rgba(14,165,233,0.1)',borderRadius:6}}>{reqMsg}</div>}
+        </div>
+
+        {/* Subjects */}
+        <div style={{padding:'14px 24px',borderTop:'1px solid var(--border)'}}>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
+            <span style={{fontSize:12,color:'var(--text3)',marginRight:4}}>Subjects:</span>
+            {teacher.subjects.map(s=>(
+              <span key={s} style={{fontSize:12,padding:'3px 10px',background:'rgba(14,165,233,0.1)',color:'var(--teal)',borderRadius:20,border:'1px solid rgba(14,165,233,0.2)'}}>{s}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="tabs" style={{marginBottom:20,display:'inline-flex'}}>
+        {['timetable','map'].map(t=>(
+          <div key={t} className={`tab ${activeTab===t?'active':''}`} onClick={()=>setActiveTab(t)} style={{textTransform:'capitalize'}}>
+            {t==='timetable'?'📅 Timetable':'🗺 Campus Map'}
+          </div>
+        ))}
+      </div>
+
+      {activeTab==='timetable' && (
+        <div style={{display:'flex',flexDirection:'column',gap:8}}>
+          {TIME_SLOTS.map((slot,idx)=>{
+            const s = teacher.slots[idx];
+            const isCur = isCurrentSlot(idx);
+            return (
+              <div key={idx} style={{
+                display:'flex',alignItems:'center',gap:16,padding:'14px 18px',
+                background: isCur?'rgba(14,165,233,0.06)':'var(--bg3)',
+                border:`1px solid ${isCur?'rgba(14,165,233,0.3)':'var(--border)'}`,
+                borderRadius:10,position:'relative',overflow:'hidden'
+              }}>
+                {isCur && <div style={{position:'absolute',left:0,top:0,bottom:0,width:3,background:'var(--teal)'}}/>}
+                <div style={{minWidth:140,fontSize:13,fontWeight:600,color:isCur?'var(--teal)':'var(--text)'}}>
+                  {slot.label}
+                  {isCur && <div style={{fontSize:10,color:'var(--teal)',letterSpacing:'0.05em'}}>NOW</div>}
+                </div>
+                <div style={{flex:1,fontSize:14}}>{s.subject || <span className="text3">—</span>}</div>
+                <StatusBadge status={s.status}/>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {activeTab==='map' && (
+        <CampusMap teacher={teacher}/>
+      )}
+    </div>
+  );
+}
+
+// ─── CAMPUS MAP ──────────────────────────────────────────────────
+function CampusMap({ teacher, allTeachers }) {
+  const teachers = allTeachers || (teacher ? [teacher] : []);
+  const [hovered, setHovered] = useState(null);
+
+  const blocks = [
+    { x:5, y:10, w:35, h:25, label:'Block A', color:'rgba(14,165,233,0.15)' },
+    { x:50, y:10, w:30, h:20, label:'Block B', color:'rgba(139,92,246,0.15)' },
+    { x:15, y:50, w:25, h:30, label:'Block C', color:'rgba(245,158,11,0.15)' },
+    { x:55, y:40, w:30, h:25, label:'Block D', color:'rgba(236,72,153,0.15)' },
+    { x:30, y:70, w:20, h:20, label:'Block E', color:'rgba(16,185,129,0.15)' },
+  ];
+
+  return (
+    <div className="map-container" style={{borderRadius:16}}>
+      <div style={{padding:'16px 20px',borderBottom:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <h3 style={{fontSize:15,fontWeight:700}}>🗺 Campus Map</h3>
+        <div style={{display:'flex',gap:12,fontSize:12,color:'var(--text2)'}}>
+          <span><span className="dot-available" style={{display:'inline-block',width:8,height:8,borderRadius:'50%',marginRight:4}}/>Available</span>
+          <span><span className="dot-in_lecture" style={{display:'inline-block',width:8,height:8,borderRadius:'50%',marginRight:4}}/>Lecture</span>
+          <span><span className="dot-busy" style={{display:'inline-block',width:8,height:8,borderRadius:'50%',marginRight:4}}/>Busy</span>
+        </div>
+      </div>
+      <div style={{position:'relative',height:360,background:'var(--bg)',backgroundImage:'linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px)',backgroundSize:'30px 30px'}}>
+        {/* Buildings */}
+        {blocks.map((b,i) => (
+          <div key={i} style={{
+            position:'absolute', left:`${b.x}%`, top:`${b.y}%`, width:`${b.w}%`, height:`${b.h}%`,
+            background:b.color, border:`1px solid ${b.color.replace('0.15','0.3')}`,
+            borderRadius:8, display:'flex',alignItems:'center',justifyContent:'center'
+          }}>
+            <span style={{fontSize:11,fontWeight:600,color:'var(--text2)',textAlign:'center'}}>{b.label}</span>
+          </div>
+        ))}
+
+        {/* Road */}
+        <div style={{position:'absolute',left:'43%',top:0,width:'10%',height:'100%',background:'rgba(255,255,255,0.02)',borderLeft:'1px dashed var(--border)',borderRight:'1px dashed var(--border)'}}/>
+        <div style={{position:'absolute',left:0,top:'42%',width:'100%',height:'8%',background:'rgba(255,255,255,0.02)',borderTop:'1px dashed var(--border)',borderBottom:'1px dashed var(--border)'}}/>
+
+        {/* Pins */}
+        {teachers.map((t,i) => {
+          const x = t.cabinX || 45;
+          const y = t.cabinY || 35;
+          const statusColor = t.currentStatus==='available'?'var(--green)':t.currentStatus==='busy'?'var(--red)':'var(--yellow)';
+          return (
+            <div key={t.id} className="map-pin" style={{position:'absolute',left:`${x}%`,top:`${y}%`}}
+              onMouseEnter={()=>setHovered(t.id)} onMouseLeave={()=>setHovered(null)}>
+              <div style={{
+                background:'var(--bg2)', border:`2px solid ${statusColor}`, borderRadius:'50% 50% 50% 0',
+                width:30, height:30, transform:'rotate(-45deg)', display:'flex',alignItems:'center',justifyContent:'center',
+                boxShadow:`0 0 12px ${statusColor}55`
+              }}>
+                <div style={{transform:'rotate(45deg)',fontSize:11,fontWeight:700,color:statusColor}}>
+                  {getInitials(t.name)}
+                </div>
+              </div>
+              {hovered === t.id && (
+                <div style={{position:'absolute',bottom:'calc(100% + 10px)',left:'50%',transform:'translateX(-50%)',
+                  background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:10,padding:'10px 14px',
+                  minWidth:160,zIndex:10,boxShadow:'0 8px 30px rgba(0,0,0,0.4)',pointerEvents:'none'}}>
+                  <div style={{fontSize:13,fontWeight:600,marginBottom:2}}>{t.name}</div>
+                  <div style={{fontSize:11,color:'var(--text2)',marginBottom:4}}>{t.cabin}</div>
+                  <StatusBadge status={t.currentStatus}/>
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Entrance */}
+        <div style={{position:'absolute',bottom:8,left:'50%',transform:'translateX(-50%)',fontSize:11,color:'var(--text3)',background:'var(--bg2)',padding:'2px 8px',borderRadius:4,border:'1px solid var(--border)'}}>
+          Main Entrance
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── REPRESENTATIVES ─────────────────────────────────────────────
+function RepresentativesPage() {
+  const { user, getPendingRequests, getApprovedReps, handleRepRequest, getStudentById, teachers } = useApp();
+  const isTeacher = user.role === 'teacher';
+  const pending = getPendingRequests(user.id);
+  const approved = getApprovedReps(user.id);
+  const [deptF, setDeptF] = useState('');
+  const [divF, setDivF] = useState('');
+
+  const seedStudentMap = {};
+  [...seedStudents].forEach(s=>seedStudentMap[s.id]=s);
+
+  const filteredApproved = approved.filter(r=>{
+    const s = seedStudentMap[r.studentId];
+    return (!deptF || s?.department===deptF) && (!divF || s?.division===divF);
+  });
+
+  if (!isTeacher) return null;
+
+  return (
+    <div style={{padding:'28px 32px'}}>
+      <div style={{marginBottom:24}}>
+        <h2 style={{fontSize:26,fontWeight:800,marginBottom:4}}>Representatives</h2>
+        <p className="text2 text-sm">Manage CR, GR, and BR requests from students</p>
+      </div>
+
+      {/* Pending requests */}
+      {pending.length > 0 && (
+        <div style={{marginBottom:28}}>
+          <h3 style={{fontSize:17,fontWeight:700,marginBottom:14}}>
+            ⏳ Pending Requests
+            <span style={{marginLeft:8,fontSize:13,padding:'2px 8px',background:'rgba(239,68,68,0.15)',color:'var(--red)',borderRadius:20}}>{pending.length}</span>
+          </h3>
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            {pending.map(r=>{
+              const s = seedStudentMap[r.studentId];
+              return (
+                <div key={r.id} className="card" style={{padding:'16px 20px',display:'flex',alignItems:'center',gap:14}}>
+                  <Avatar name={s?.name||'?'} color={s?.avatarColor||'#0ea5e9'} size={40} fontSize={14}/>
+                  <div style={{flex:1}}>
+                    <div style={{fontSize:14,fontWeight:600}}>{s?.name}</div>
+                    <div style={{fontSize:12,color:'var(--text2)'}}>{s?.department} · Division {s?.division}</div>
+                    <div style={{fontSize:12,color:'var(--text3)',marginTop:2}}>Requested: {new Date(r.createdAt).toLocaleDateString()}</div>
+                  </div>
+                  <span className={`badge badge-${r.roleType.toLowerCase()}`}>{r.roleType}</span>
+                  <div style={{display:'flex',gap:8}}>
+                    <button className="btn btn-success btn-sm" onClick={()=>handleRepRequest(r.id,'approved')}>✓ Approve</button>
+                    <button className="btn btn-danger btn-sm" onClick={()=>handleRepRequest(r.id,'rejected')}>✕ Reject</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Approved reps */}
+      <div>
+        <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:14,flexWrap:'wrap'}}>
+          <h3 style={{fontSize:17,fontWeight:700}}>✅ Approved Representatives ({filteredApproved.length})</h3>
+          <div style={{marginLeft:'auto',display:'flex',gap:8}}>
+            <select className="select" value={deptF} onChange={e=>setDeptF(e.target.value)}>
+              <option value="">All Depts</option>
+              {DEPTS.map(d=><option key={d}>{d}</option>)}
+            </select>
+            <select className="select" value={divF} onChange={e=>setDivF(e.target.value)}>
+              <option value="">All Divisions</option>
+              {DIVISIONS.map(d=><option key={d}>Div {d}</option>)}
+            </select>
+          </div>
+        </div>
+
+        {filteredApproved.length === 0 ? (
+          <div style={{textAlign:'center',padding:'40px',color:'var(--text3)'}}>
+            <div style={{fontSize:36,marginBottom:8}}>👑</div>
+            <div>No approved representatives yet</div>
+          </div>
+        ) : (
+          <div className="grid g3 gap16">
+            {filteredApproved.map(r=>{
+              const s = seedStudentMap[r.studentId];
+              return (
+                <div key={r.id} className="card" style={{padding:'16px'}}>
+                  <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}>
+                    <Avatar name={s?.name||'?'} color={s?.avatarColor||'#0ea5e9'} size={44} fontSize={15}/>
+                    <div style={{flex:1,minWidth:0}}>
+                      <div style={{fontSize:14,fontWeight:600,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s?.name}</div>
+                      <div style={{fontSize:12,color:'var(--text2)'}}>{s?.department}</div>
+                    </div>
+                  </div>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+                    <span className={`badge badge-${r.roleType.toLowerCase()}`}>{r.roleType}</span>
+                    <span style={{fontSize:11,color:'var(--text3)'}}>Div {s?.division}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── STUDENT ROLE PAGE ───────────────────────────────────────────
+function MyRolePage() {
+  const { user, teachers, requestRole, repRequests } = useApp();
+  const [selectedTeacher, setSelectedTeacher] = useState('');
+  const [msg, setMsg] = useState('');
+  const myReqs = repRequests.filter(r=>r.studentId===user.id);
+
+  const handleRequest = (roleType) => {
+    if (!selectedTeacher) { setMsg('Please select a teacher'); return; }
+    const res = requestRole(user.id, selectedTeacher, roleType);
+    setMsg(res.error || `${roleType} request submitted!`);
+    setTimeout(()=>setMsg(''),3000);
+  };
+
+  return (
+    <div style={{padding:'28px 32px'}}>
+      <div style={{marginBottom:24}}>
+        <h2 style={{fontSize:26,fontWeight:800,marginBottom:4}}>My Representative Role</h2>
+        <p className="text2 text-sm">Request CR, GR, or BR role from your class teacher</p>
+      </div>
+
+      {/* Role cards */}
+      <div className="grid g3 gap16" style={{marginBottom:28}}>
+        {[
+          { type:'CR', label:'Class Representative', desc:'Represent your class in academic matters', icon:'🎓', color:'#8b5cf6' },
+          { type:'GR', label:'Girl Representative', desc:'Represent female students in the class', icon:'👩', color:'#ec4899' },
+          { type:'BR', label:'Batch Representative', desc:'Represent the entire batch', icon:'🏆', color:'#f59e0b' },
+        ].map(role => {
+          const myReq = myReqs.find(r=>r.roleType===role.type);
+          return (
+            <div key={role.type} className="card" style={{padding:'20px'}}>
+              <div style={{fontSize:32,marginBottom:10}}>{role.icon}</div>
+              <h3 style={{fontSize:16,fontWeight:700,marginBottom:4}}>{role.label}</h3>
+              <p style={{fontSize:13,color:'var(--text2)',marginBottom:14}}>{role.desc}</p>
+              {myReq ? (
+                <div style={{
+                  padding:'6px 12px',borderRadius:8,fontSize:13,fontWeight:500,textAlign:'center',
+                  background: myReq.status==='approved'?'rgba(16,185,129,0.12)':myReq.status==='rejected'?'rgba(239,68,68,0.12)':'rgba(245,158,11,0.12)',
+                  color: myReq.status==='approved'?'var(--green)':myReq.status==='rejected'?'var(--red)':'var(--amber)',
+                  border:`1px solid ${myReq.status==='approved'?'rgba(16,185,129,0.3)':myReq.status==='rejected'?'rgba(239,68,68,0.3)':'rgba(245,158,11,0.3)'}`
+                }}>
+                  {myReq.status==='approved' ? `✓ ${role.type} Approved` : myReq.status==='rejected' ? `✕ Request Rejected` : '⏳ Request Pending'}
+                </div>
+              ) : (
+                <button className="btn btn-ghost btn-sm" style={{width:'100%',justifyContent:'center',borderColor:`${role.color}44`,color:role.color}}
+                  onClick={()=>handleRequest(role.type)} disabled={!selectedTeacher}>
+                  Request {role.type}
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Select teacher */}
+      <div className="card" style={{padding:'20px',maxWidth:500}}>
+        <h3 style={{fontSize:15,fontWeight:700,marginBottom:12}}>Select Class Teacher</h3>
+        <select className="input select" value={selectedTeacher} onChange={e=>setSelectedTeacher(e.target.value)}>
+          <option value="">— Choose a teacher —</option>
+          {teachers.map(t=><option key={t.id} value={t.id}>{t.name} ({t.department})</option>)}
+        </select>
+        {msg && (
+          <div style={{marginTop:10,padding:'8px 12px',borderRadius:8,fontSize:13,
+            background:msg.includes('Request')&&!msg.includes('Please')?'rgba(16,185,129,0.1)':'rgba(239,68,68,0.1)',
+            color:msg.includes('Request')&&!msg.includes('Please')?'var(--green)':'var(--red)'}}>
+            {msg}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── CHAT PAGE ───────────────────────────────────────────────────
+function ChatPage() {
+  const { user, teachers, students: seedStuds, getConversation, sendMessage, isRepresentative, repRequests } = useApp();
+  const isTeacher = user.role === 'teacher';
+  const canChat = isTeacher || isRepresentative(user.id);
+  const [selectedContact, setSelectedContact] = useState(null);
+  const [input, setInput] = useState('');
+  const [msgType, setMsgType] = useState('message');
+  const msgEndRef = useRef(null);
+
+  // Get contacts
+  let contacts = [];
+  if (isTeacher) {
+    // Teachers see approved reps
+    const approvedReps = repRequests.filter(r=>r.teacherId===user.id&&r.status==='approved');
+    contacts = approvedReps.map(r => {
+      const s = seedStuds.find(st=>st.id===r.studentId);
+      return s ? {...s, badge:r.roleType} : null;
+    }).filter(Boolean);
+  } else {
+    // Students see teachers
+    contacts = teachers;
+  }
+
+  const msgs = selectedContact ? getConversation(user.id, selectedContact.id) : [];
+
+  useEffect(()=>{
+    if (msgEndRef.current) msgEndRef.current.scrollIntoView({behavior:'smooth'});
+  },[msgs]);
+
+  const handleSend = () => {
+    if (!input.trim() || !selectedContact) return;
+    sendMessage(user.id, selectedContact.id, input.trim(), msgType);
+    setInput('');
+    setMsgType('message');
+  };
+
+  if (!canChat) {
+    return (
+      <div style={{padding:'28px 32px',textAlign:'center',paddingTop:80}}>
+        <div style={{fontSize:48,marginBottom:16}}>🔒</div>
+        <h2 style={{fontSize:22,fontWeight:800,marginBottom:8}}>Chat Restricted</h2>
+        <p className="text2">Only approved Class Representatives (CR/GR/BR) can use the chat.</p>
+        <p className="text2 text-sm mt8" style={{marginTop:8}}>Request a representative role from the My Role page.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{padding:'28px 32px 0'}}>
+      <div style={{marginBottom:16}}>
+        <h2 style={{fontSize:26,fontWeight:800,marginBottom:4}}>Messages</h2>
+        <p className="text2 text-sm">Chat with {isTeacher?'representatives':'teachers'}</p>
+      </div>
+
+      <div className="chat-container" style={{height:'calc(100vh - 160px)',borderRadius:16,overflow:'hidden',border:'1px solid var(--border)'}}>
+        {/* Contact list */}
+        <div className="chat-list" style={{background:'var(--bg2)'}}>
+          <div style={{padding:'14px 16px',borderBottom:'1px solid var(--border)',fontSize:13,fontWeight:600,color:'var(--text2)'}}>
+            {contacts.length} Contact{contacts.length!==1?'s':''}
+          </div>
+          {contacts.length === 0 && (
+            <div style={{padding:20,textAlign:'center',color:'var(--text3)',fontSize:13}}>
+              {isTeacher ? 'No approved reps yet' : 'No teachers found'}
+            </div>
+          )}
+          {contacts.map(c=>{
+            const isSelected = selectedContact?.id === c.id;
+            return (
+              <div key={c.id} style={{
+                padding:'12px 14px',cursor:'pointer',display:'flex',alignItems:'center',gap:10,
+                background: isSelected?'rgba(14,165,233,0.1)':'transparent',
+                borderLeft: isSelected?'2px solid var(--teal)':'2px solid transparent',
+                transition:'all 0.15s'
+              }} onClick={()=>setSelectedContact(c)}>
+                <Avatar name={c.name} color={c.avatarColor||c.avatarColor||'#0ea5e9'} size={36} fontSize={13}/>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontSize:13,fontWeight:500,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{c.name}</div>
+                  <div style={{fontSize:11,color:'var(--text3)'}}>{c.designation||c.department} {c.badge && <span className={`badge badge-${c.badge.toLowerCase()}`} style={{marginLeft:4,padding:'1px 5px'}}>{c.badge}</span>}</div>
+                </div>
+                {!isTeacher && <span className={`dot-${c.currentStatus}`} style={{width:8,height:8,borderRadius:'50%',flexShrink:0}}/>}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Messages */}
+        <div className="chat-main" style={{background:'var(--bg)'}}>
+          {!selectedContact ? (
+            <div style={{flex:1,display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:8,color:'var(--text3)'}}>
+              <span style={{fontSize:36}}>💬</span>
+              <span style={{fontSize:14}}>Select a contact to start chatting</span>
+            </div>
+          ) : (
+            <>
+              {/* Chat header */}
+              <div style={{padding:'14px 20px',borderBottom:'1px solid var(--border)',display:'flex',alignItems:'center',gap:10,background:'var(--bg2)'}}>
+                <Avatar name={selectedContact.name} color={selectedContact.avatarColor||'#0ea5e9'} size={36} fontSize={13}/>
+                <div>
+                  <div style={{fontSize:14,fontWeight:600}}>{selectedContact.name}</div>
+                  <div style={{fontSize:11,color:'var(--text3)'}}>{selectedContact.designation||selectedContact.department}</div>
+                </div>
+                {!isTeacher && <div style={{marginLeft:'auto'}}><StatusBadge status={selectedContact.currentStatus}/></div>}
+              </div>
+
+              {/* Messages */}
+              <div className="chat-messages">
+                {msgs.length===0 && (
+                  <div style={{textAlign:'center',color:'var(--text3)',fontSize:13,padding:'20px 0'}}>
+                    No messages yet. Start the conversation!
+                  </div>
+                )}
+                {msgs.map(m=>{
+                  const isMine = m.senderId===user.id;
+                  const time = new Date(m.createdAt);
+                  return (
+                    <div key={m.id} className={`msg ${isMine?'msg-sent':'msg-received'} fade-in`}>
+                      {!isMine && <Avatar name={selectedContact.name} color={selectedContact.avatarColor||'#0ea5e9'} size={28} fontSize={10}/>}
+                      <div>
+                        {m.type!=='message' && (
+                          <div style={{fontSize:10,color:'var(--amber)',fontWeight:600,marginBottom:3,marginLeft:isMine?0:2}}>
+                            {m.type==='announcement'?'📢 ANNOUNCEMENT':'📋 ASSIGNMENT'}
+                          </div>
+                        )}
+                        <div className={`msg-bubble ${isMine?'msg-sent':''}`} style={{
+                          background: isMine ? 'linear-gradient(135deg,var(--teal),#0284c7)' : m.type==='announcement'?'rgba(245,158,11,0.1)':m.type==='assignment'?'rgba(139,92,246,0.1)':'var(--bg3)',
+                          border: isMine?'none':`1px solid ${m.type==='announcement'?'rgba(245,158,11,0.3)':m.type==='assignment'?'rgba(139,92,246,0.3)':'var(--border)'}`,
+                          borderRadius: isMine?'18px 18px 4px 18px':'4px 18px 18px 18px',
+                          padding:'10px 14px',maxWidth:'70%',fontSize:14,lineHeight:1.5,color:isMine?'#fff':'var(--text)'
+                        }}>
+                          {m.content}
+                        </div>
+                        <div style={{fontSize:10,color:'var(--text3)',marginTop:3,textAlign:isMine?'right':'left'}}>
+                          {time.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                <div ref={msgEndRef}/>
+              </div>
+
+              {/* Input */}
+              <div style={{padding:'14px 20px',borderTop:'1px solid var(--border)',background:'var(--bg2)'}}>
+                {isTeacher && (
+                  <div style={{display:'flex',gap:6,marginBottom:8}}>
+                    {['message','announcement','assignment'].map(t=>(
+                      <button key={t} className={`btn btn-xs ${msgType===t?'btn-primary':'btn-ghost'}`} onClick={()=>setMsgType(t)} style={{textTransform:'capitalize'}}>
+                        {t==='announcement'?'📢':t==='assignment'?'📋':'💬'} {t}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div style={{display:'flex',gap:10}}>
+                  <input className="input" style={{flex:1,padding:'10px 16px'}}
+                    placeholder={`Send a ${msgType}...`} value={input}
+                    onChange={e=>setInput(e.target.value)}
+                    onKeyDown={e=>e.key==='Enter'&&!e.shiftKey&&(e.preventDefault(),handleSend())}
+                  />
+                  <button className="btn btn-primary" onClick={handleSend} disabled={!input.trim()} style={{padding:'10px 16px'}}>
+                    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 2L11 13 M22 2L15 22l-4-9-9-4z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── ANNOUNCEMENTS ───────────────────────────────────────────────
+function AnnouncementsPage() {
+  const { user, messages, teachers, sendMessage, isRepresentative } = useApp();
+  const isTeacher = user.role === 'teacher';
+  const [newAnn, setNewAnn] = useState('');
+  const [annType, setAnnType] = useState('announcement');
+  const [posting, setPosting] = useState(false);
+
+  const announcements = messages.filter(m => m.type === 'announcement' || m.type === 'assignment').reverse();
+
+  const getTeacherName = (id) => {
+    const t = teachers.find(t=>t.id===id);
+    return t?.name || 'Unknown';
+  };
+
+  const handlePost = async () => {
+    if (!newAnn.trim()) return;
+    setPosting(true);
+    await new Promise(r=>setTimeout(r,400));
+    sendMessage(user.id, 'broadcast', newAnn.trim(), annType);
+    setNewAnn('');
+    setPosting(false);
+  };
+
+  return (
+    <div style={{padding:'28px 32px'}}>
+      <div style={{marginBottom:24}}>
+        <h2 style={{fontSize:26,fontWeight:800,marginBottom:4}}>Announcements</h2>
+        <p className="text2 text-sm">Class announcements and assignment notices</p>
+      </div>
+
+      {isTeacher && (
+        <div className="card card-inner" style={{marginBottom:24}}>
+          <h3 style={{fontSize:15,fontWeight:700,marginBottom:12}}>Post Announcement</h3>
+          <div style={{display:'flex',gap:8,marginBottom:10}}>
+            {['announcement','assignment'].map(t=>(
+              <button key={t} className={`btn btn-sm ${annType===t?'btn-primary':'btn-ghost'}`} onClick={()=>setAnnType(t)}>
+                {t==='announcement'?'📢 Announcement':'📋 Assignment'}
+              </button>
+            ))}
+          </div>
+          <textarea className="input" style={{minHeight:80,resize:'vertical',lineHeight:1.5}} placeholder="Write your announcement..." value={newAnn} onChange={e=>setNewAnn(e.target.value)}/>
+          <div style={{display:'flex',justifyContent:'flex-end',marginTop:10}}>
+            <button className="btn btn-primary" onClick={handlePost} disabled={!newAnn.trim()||posting}>
+              {posting ? '...' : '📢 Post'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div style={{display:'flex',flexDirection:'column',gap:12}}>
+        {announcements.length === 0 && (
+          <div style={{textAlign:'center',padding:'60px 0',color:'var(--text3)'}}>
+            <div style={{fontSize:40,marginBottom:10}}>📢</div>
+            <div>No announcements yet</div>
+          </div>
+        )}
+        {announcements.map(a=>{
+          const author = teachers.find(t=>t.id===a.senderId);
+          const isAssignment = a.type==='assignment';
+          return (
+            <div key={a.id} className="card fade-in" style={{
+              padding:'18px 20px',borderLeft:`3px solid ${isAssignment?'var(--purple)':'var(--amber)'}`,
+              background: isAssignment?'rgba(139,92,246,0.03)':'rgba(245,158,11,0.03)'
+            }}>
+              <div style={{display:'flex',alignItems:'flex-start',gap:12}}>
+                <div style={{fontSize:22,flexShrink:0}}>{isAssignment?'📋':'📢'}</div>
+                <div style={{flex:1}}>
+                  <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:6,flexWrap:'wrap'}}>
+                    <span style={{fontSize:12,fontWeight:700,color:isAssignment?'var(--purple)':'var(--amber)',letterSpacing:'0.05em'}}>
+                      {isAssignment?'ASSIGNMENT':'ANNOUNCEMENT'}
+                    </span>
+                    <span style={{fontSize:12,color:'var(--text3)'}}>
+                      by {author?.name || 'Teacher'} · {new Date(a.createdAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}
+                    </span>
+                  </div>
+                  <p style={{fontSize:14,lineHeight:1.7,color:'var(--text)'}}>{a.content}</p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── MAIN APP ────────────────────────────────────────────────────
+function App() {
+  return (
+    <AppProvider>
+      <AppContent/>
+    </AppProvider>
+  );
+}
+
+function AppContent() {
+  const { user } = useApp();
+  if (!user) return <AuthPage/>;
+  return <Dashboard/>;
+}
+
+function Dashboard() {
+  const { user } = useApp();
+  const [page, setPage] = useState('dashboard');
+  const isTeacher = user.role === 'teacher';
+
+  const renderPage = () => {
+    if (isTeacher) {
+      switch(page) {
+        case 'dashboard': return <TeacherDashboard/>;
+        case 'timetable': return <TeacherTimetable/>;
+        case 'representatives': return <RepresentativesPage/>;
+        case 'announcements': return <AnnouncementsPage/>;
+        case 'chat': return <ChatPage/>;
+        default: return <TeacherDashboard/>;
+      }
+    } else {
+      switch(page) {
+        case 'dashboard': return <StudentDashboard/>;
+        case 'teachers': return <FindTeachers/>;
+        case 'my-role': return <MyRolePage/>;
+        case 'chat': return <ChatPage/>;
+        case 'announcements': return <AnnouncementsPage/>;
+        default: return <StudentDashboard/>;
+      }
+    }
+  };
+
+  return (
+    <div className="layout">
+      <Notifications/>
+      <Sidebar page={page} setPage={setPage}/>
+      <main className="main" style={{background:'var(--bg)'}}>
+        <div className="fade-in">
+          {renderPage()}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
